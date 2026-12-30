@@ -1,4 +1,4 @@
-"""Configuration for one EKE MCP server."""
+"""Configuration for one NVT MCP server."""
 
 import os
 from collections.abc import Mapping
@@ -35,25 +35,25 @@ class Settings:
             env = self._read_environment() if api_url is None else {}
 
         self.api_url = self._url(
-            "EKE_API_URL", api_url if api_url is not None else env.get("EKE_API_URL")
+            "NVT_API_URL", api_url if api_url is not None else env.get("NVT_API_URL")
         )
         self.api_timeout = self._timeout(
-            api_timeout if api_timeout is not None else env.get("EKE_API_TIMEOUT", "60")
+            api_timeout if api_timeout is not None else env.get("NVT_API_TIMEOUT", "60")
         )
-        self.transport = self._transport(transport or env.get("EKE_MCP_TRANSPORT", "stdio"))
-        self.api_token = api_token if api_token is not None else env.get("EKE_API_TOKEN") or None
-        self.host = (host if host is not None else env.get("EKE_MCP_HOST", "")).strip()
-        self.port = self._port(port if port is not None else env.get("EKE_MCP_PORT"))
-        self.public_url = public_url or env.get("EKE_MCP_PUBLIC_URL") or None
-        self.auth_server_url = auth_server_url or env.get("EKE_AUTH_SERVER_URL") or None
+        self.transport = self._transport(transport or env.get("NVT_MCP_TRANSPORT", "stdio"))
+        self.api_token = api_token if api_token is not None else env.get("NVT_API_TOKEN") or None
+        self.host = (host if host is not None else env.get("NVT_MCP_HOST", "")).strip()
+        self.port = self._port(port if port is not None else env.get("NVT_MCP_PORT"))
+        self.public_url = public_url or env.get("NVT_MCP_PUBLIC_URL") or None
+        self.auth_server_url = auth_server_url or env.get("NVT_AUTH_SERVER_URL") or None
 
         if self.public_url:
-            self.public_url = self._url("EKE_MCP_PUBLIC_URL", self.public_url)
+            self.public_url = self._url("NVT_MCP_PUBLIC_URL", self.public_url)
         if self.auth_server_url:
-            self.auth_server_url = self._url("EKE_AUTH_SERVER_URL", self.auth_server_url)
+            self.auth_server_url = self._url("NVT_AUTH_SERVER_URL", self.auth_server_url)
         if self.is_http:
             if not self.host or self.port is None:
-                raise ValueError("EKE_MCP_HOST and EKE_MCP_PORT are required for streamable-http")
+                raise ValueError("NVT_MCP_HOST and NVT_MCP_PORT are required for streamable-http")
             self.public_url = self.public_url or self._listen_url()
 
     @classmethod
@@ -82,16 +82,16 @@ class Settings:
         try:
             timeout = float(raw)
         except ValueError as exc:
-            raise ValueError("EKE_API_TIMEOUT must be a number") from exc
+            raise ValueError("NVT_API_TIMEOUT must be a number") from exc
         if not isfinite(timeout) or timeout <= 0:
-            raise ValueError("EKE_API_TIMEOUT must be positive and finite")
+            raise ValueError("NVT_API_TIMEOUT must be positive and finite")
         return timeout
 
     @staticmethod
     def _transport(value: str) -> Transport:
         if value == "stdio" or value == "streamable-http":
             return value
-        raise ValueError("EKE_MCP_TRANSPORT must be stdio or streamable-http")
+        raise ValueError("NVT_MCP_TRANSPORT must be stdio or streamable-http")
 
     @staticmethod
     def _port(raw: str | int | None) -> int | None:
@@ -100,21 +100,21 @@ class Settings:
         try:
             port = int(raw)
         except ValueError as exc:
-            raise ValueError("EKE_MCP_PORT must be an integer") from exc
+            raise ValueError("NVT_MCP_PORT must be an integer") from exc
         if not 1 <= port <= 65535:
-            raise ValueError("EKE_MCP_PORT must be between 1 and 65535")
+            raise ValueError("NVT_MCP_PORT must be between 1 and 65535")
         return port
 
     def _listen_url(self) -> str:
         if not self.host or self.port is None:
-            raise ValueError("Set EKE_MCP_PUBLIC_URL or both EKE_MCP_HOST and EKE_MCP_PORT")
+            raise ValueError("Set NVT_MCP_PUBLIC_URL or both NVT_MCP_HOST and NVT_MCP_PORT")
         try:
             address = ip_address(self.host)
         except ValueError:
             host = self.host
         else:
             if address.is_unspecified:
-                raise ValueError("Set EKE_MCP_PUBLIC_URL when listening on all interfaces")
+                raise ValueError("Set NVT_MCP_PUBLIC_URL when listening on all interfaces")
             host = f"[{address}]" if address.version == 6 else str(address)
         return f"http://{host}:{self.port}"
 
@@ -129,5 +129,5 @@ class Settings:
 
     @property
     def authorization_server_url(self) -> str:
-        """EKE-Server URL reachable by the MCP client."""
+        """NVT-Server URL reachable by the MCP client."""
         return self.auth_server_url or self.api_url

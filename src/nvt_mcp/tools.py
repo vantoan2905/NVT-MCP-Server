@@ -11,17 +11,17 @@ from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from .api_client import EkeApiClient
+from .api_client import NvtApiClient
 from .api_error import ApiError
 from .settings import Settings
 
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 
 
-class EkeTools:
+class NvtTools:
     """Register tools and resolve the caller's identity for each invocation."""
 
-    def __init__(self, client: EkeApiClient, settings: Settings) -> None:
+    def __init__(self, client: NvtApiClient, settings: Settings) -> None:
         self._client = client
         self._settings = settings
 
@@ -57,7 +57,7 @@ class EkeTools:
             raise ToolError(exc.message) from exc
 
     async def whoami(self) -> dict[str, Any]:
-        """Return the EKE account these tools act for, including id, email and display name."""
+        """Return the NVT account these tools act for, including id, email and display name."""
         return await self._call(self._client.me(self._token()))
 
     async def list_documents(self) -> list[dict[str, Any]]:

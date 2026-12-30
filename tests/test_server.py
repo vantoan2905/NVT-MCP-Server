@@ -6,11 +6,11 @@ import httpx
 import pytest
 from mcp.server.fastmcp.exceptions import ToolError
 
-from eke_mcp import ApiTokenVerifier, EkeApiClient, EkeMcpServer, Settings
+from nvt_mcp import ApiTokenVerifier, NvtApiClient, NvtMcpServer, Settings
 
 
 async def test_stdio_closes_its_client_when_transport_stops(monkeypatch):
-    server = EkeMcpServer(Settings(api_url="https://api.test", api_token="fixture"))
+    server = NvtMcpServer(Settings(api_url="https://api.test", api_token="fixture"))
     close = AsyncMock(wraps=server._client.aclose)
     monkeypatch.setattr(server._client, "aclose", close)
     monkeypatch.setattr(server.mcp, "run_stdio_async", AsyncMock(side_effect=RuntimeError("stop")))
@@ -27,8 +27,8 @@ async def test_http_ignores_stdio_token_and_leaves_injected_client_open(monkeypa
         port=9090,
         api_token="stdio-only",
     )
-    client = AsyncMock(spec=EkeApiClient)
-    server = EkeMcpServer(settings, client)
+    client = AsyncMock(spec=NvtApiClient)
+    server = NvtMcpServer(settings, client)
     run = AsyncMock()
     monkeypatch.setattr(server.mcp, "run_streamable_http_async", run)
     with pytest.raises(ToolError, match="Not authenticated"):
@@ -49,7 +49,7 @@ async def test_http_ignores_stdio_token_and_leaves_injected_client_open(monkeypa
     ],
 )
 async def test_token_check_rejects_unusable_api_responses(response):
-    client = EkeApiClient(
+    client = NvtApiClient(
         "https://api.test", transport=httpx.MockTransport(lambda request: response)
     )
     try:

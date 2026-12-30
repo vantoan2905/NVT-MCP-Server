@@ -1,4 +1,4 @@
-"""Streamable HTTP: every request must carry an EKE token, verified against the API."""
+"""Streamable HTTP: every request must carry an NVT token, verified against the API."""
 
 import asyncio
 import socket
@@ -12,7 +12,7 @@ from fake_api import FakeApi
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from eke_mcp import EkeApiClient, Settings, build_server
+from nvt_mcp import NvtApiClient, Settings, build_server
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def server_url():
             port=port,
             api_token="tok-fin",
         )
-        client = EkeApiClient(settings.api_url, transport=FakeApi().transport())
+        client = NvtApiClient(settings.api_url, transport=FakeApi().transport())
         app = build_server(settings, client).streamable_http_app()
         server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
         thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)

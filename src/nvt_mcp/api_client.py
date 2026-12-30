@@ -1,4 +1,4 @@
-"""Async EKE-Server client with request-scoped bearer tokens."""
+"""Async NVT-Server client with request-scoped bearer tokens."""
 
 from typing import Any
 from urllib.parse import quote
@@ -10,7 +10,7 @@ from .api_error import ApiError
 type JsonObject = dict[str, Any]
 
 
-class EkeApiClient:
+class NvtApiClient:
     """Share the HTTP connection pool while keeping caller credentials separate."""
 
     def __init__(
@@ -111,12 +111,12 @@ class EkeApiClient:
             body = response.json()
         except ValueError as exc:
             if response.is_success:
-                raise ApiError(502, "Invalid JSON from EKE-Server") from exc
+                raise ApiError(502, "Invalid JSON from NVT-Server") from exc
             raise ApiError(response.status_code) from exc
 
         if not response.is_success:
             detail = body.get("detail") if isinstance(body, dict) else None
             raise ApiError(response.status_code, detail if isinstance(detail, str) else None)
         if not isinstance(body, response_type):
-            raise ApiError(502, "Unexpected response from EKE-Server")
+            raise ApiError(502, "Unexpected response from NVT-Server")
         return body

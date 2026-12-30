@@ -2,16 +2,16 @@ services:
   mcp:
     build: .
     environment:
-      EKE_API_URL: ${MCP_CONTAINER_API_URL:?Set MCP_CONTAINER_API_URL in .env}
-      EKE_API_TIMEOUT: ${EKE_API_TIMEOUT:?Set EKE_API_TIMEOUT in .env}
-      EKE_MCP_HOST: ${MCP_CONTAINER_HOST:?Set MCP_CONTAINER_HOST in .env}
-      EKE_MCP_PORT: ${EKE_MCP_PORT:?Set EKE_MCP_PORT in .env}
-      EKE_MCP_PUBLIC_URL: ${EKE_MCP_PUBLIC_URL:-http://${MCP_BIND_ADDRESS}:${MCP_PORT}}
-      EKE_AUTH_SERVER_URL: ${EKE_AUTH_SERVER_URL:-${EKE_API_URL:?Set EKE_API_URL in .env}}
+      NVT_API_URL: ${MCP_CONTAINER_API_URL:?Set MCP_CONTAINER_API_URL in .env}
+      NVT_API_TIMEOUT: ${NVT_API_TIMEOUT:?Set NVT_API_TIMEOUT in .env}
+      NVT_MCP_HOST: ${MCP_CONTAINER_HOST:?Set MCP_CONTAINER_HOST in .env}
+      NVT_MCP_PORT: ${NVT_MCP_PORT:?Set NVT_MCP_PORT in .env}
+      NVT_MCP_PUBLIC_URL: ${NVT_MCP_PUBLIC_URL:-http://${MCP_BIND_ADDRESS}:${MCP_PORT}}
+      NVT_AUTH_SERVER_URL: ${NVT_AUTH_SERVER_URL:-${NVT_API_URL:?Set NVT_API_URL in .env}}
     ports:
-      - "${MCP_BIND_ADDRESS:?Set MCP_BIND_ADDRESS in .env}:${MCP_PORT:?Set MCP_PORT in .env}:${EKE_MCP_PORT}"
-    networks: [eke-network]
+      - "${MCP_BIND_ADDRESS:?Set MCP_BIND_ADDRESS in .env}:${MCP_PORT:?Set MCP_PORT in .env}:${NVT_MCP_PORT}"
+    networks: [nvt-network]
 
 networks:
-  eke-network:
-    name: ${EKE_NETWORK_NAME:-eke-ops-network}
+  nvt-network:
+    name: ${NVT_NETWORK_NAME:-nvt-ops-network}

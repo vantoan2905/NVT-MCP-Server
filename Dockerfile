@@ -3,6 +3,6 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir . && rm -rf /app
-ENV EKE_MCP_TRANSPORT=streamable-http
+ENV NVT_MCP_TRANSPORT=streamable-http
 USER nobody
-CMD ["eke-mcp-server"]
+CMD ["nvt-mcp-server"]

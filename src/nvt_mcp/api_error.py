@@ -1,4 +1,4 @@
-"""Translate EKE-Server failures into MCP client messages."""
+"""Translate NVT-Server failures into MCP client messages."""
 
 
 class ApiError(Exception):
@@ -13,13 +13,13 @@ class ApiError(Exception):
     def message(self) -> str:
         match self.status:
             case 0:
-                return f"The EKE API is unreachable: {self.detail}"
+                return f"The NVT API is unreachable: {self.detail}"
             case 401:
-                return "Not authenticated: the EKE token is missing, invalid or expired."
+                return "Not authenticated: the NVT token is missing, invalid or expired."
             case 403:
-                return "Access denied by the EKE API."
+                return "Access denied by the NVT API."
             case 404:
                 return "Not found, or you are not allowed to read it."
             case _:
-                message = f"The EKE API returned HTTP {self.status}."
+                message = f"The NVT API returned HTTP {self.status}."
                 return f"{message} ({self.detail})" if self.detail else message

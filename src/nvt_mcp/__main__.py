@@ -1,9 +1,9 @@
-"""Command-line entry point for eke-mcp-server and python -m eke_mcp."""
+"""Command-line entry point for nvt-mcp-server and python -m nvt_mcp."""
 
 import asyncio
 import sys
 
-from .server import EkeMcpServer
+from .server import NvtMcpServer
 from .settings import Settings
 
 
@@ -13,11 +13,11 @@ def main() -> int:
         settings = Settings.from_env()
         if not settings.is_http and not settings.api_token:
             raise ValueError(
-                "set EKE_API_TOKEN for stdio, or use EKE_MCP_TRANSPORT=streamable-http"
+                "set NVT_API_TOKEN for stdio, or use NVT_MCP_TRANSPORT=streamable-http"
             )
-        server = EkeMcpServer(settings)
+        server = NvtMcpServer(settings)
     except ValueError as exc:
-        print(f"eke-mcp-server: {exc}", file=sys.stderr)
+        print(f"nvt-mcp-server: {exc}", file=sys.stderr)
         return 2
 
     asyncio.run(server.run())
