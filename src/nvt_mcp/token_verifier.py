@@ -1,10 +1,10 @@
-"""Verify each HTTP bearer token against EKE-Server."""
+"""Verify each HTTP bearer token against NVT-Server."""
 
 import logging
 
 from mcp.server.auth.provider import AccessToken
 
-from .api_client import EkeApiClient
+from .api_client import NvtApiClient
 from .api_error import ApiError
 
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class ApiTokenVerifier:
     """Ask the API for the current identity on every request, including after logout."""
 
-    def __init__(self, client: EkeApiClient) -> None:
+    def __init__(self, client: NvtApiClient) -> None:
         self._client = client
 
     async def verify_token(self, token: str) -> AccessToken | None:

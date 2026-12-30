@@ -1,4 +1,4 @@
-"""In-process stand-in for the EKE-Server API, with the same status codes and shapes."""
+"""In-process stand-in for the NVT-Server API, with the same status codes and shapes."""
 
 import json
 from typing import Any

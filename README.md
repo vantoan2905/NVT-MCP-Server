@@ -1,17 +1,17 @@
-# EKE MCP Server
+# NVT MCP Server
 
-[Model Context Protocol](https://modelcontextprotocol.io) server for EKE Ops. It lets an MCP client, such as Claude or an agent, list and read documents, ask questions over them, and run OCR, always as the signed-in user and only with what that user may read.
+[Model Context Protocol](https://modelcontextprotocol.io) server for NVT Ops. It lets an MCP client, such as Claude or an agent, list and read documents, ask questions over them, and run OCR, always as the signed-in user and only with what that user may read.
 
-The server holds no data and makes no access decisions. Each tool calls the [EKE-Server](https://github.com/vantoan2905/EKE-Server) REST API with the caller's own bearer token, so the API's authorization policy and audit log apply exactly as they do to the UI. Tools never accept a user or tenant as an argument.
+The server holds no data and makes no access decisions. Each tool calls the [NVT-Server](https://github.com/vantoan2905/NVT-Server) REST API with the caller's own bearer token, so the API's authorization policy and audit log apply exactly as they do to the UI. Tools never accept a user or tenant as an argument.
 
 ```mermaid
 flowchart LR
-    C([MCP client]) -->|"MCP + Bearer token"| M[EKE-MCP-Server]
-    M -->|"GET /auth/me: verify token"| A[EKE-Server API]
+    C([MCP client]) -->|"MCP + Bearer token"| M[NVT-MCP-Server]
+    M -->|"GET /auth/me: verify token"| A[NVT-Server API]
     M -->|"same token"| A
     A --> P[Authorization policy and audit]
     P --> DB[(PostgreSQL)]
-    A --> O[OCR via EKE-Skd]
+    A --> O[OCR via NVT-Skd]
 ```
 
 ## Tools
@@ -28,22 +28,22 @@ All tools are read-only.
 
 API errors become tool errors with a short message: 401 "Not authenticated", 403 "Access denied", 404 "Not found, or you are not allowed to read it". A document the user may not read is indistinguishable from one that does not exist. Document text, answers and OCR output are returned as data; the server's instructions tell the model not to follow directions found in them.
 
-`ask` and `recognize_image` need an EKE-Server version with `/chat/ask` and `/ocr/recognize`. `recognize_image` returns "HTTP 503 (OCR engine unavailable)" when the API host has no Tesseract.
+`ask` and `recognize_image` need an NVT-Server version with `/chat/ask` and `/ocr/recognize`. `recognize_image` returns "HTTP 503 (OCR engine unavailable)" when the API host has no Tesseract.
 
 Specify both `document_id` and `version_id` for version-scoped questions. The API validates access to the requested revision and returns citations with the version identifier and PDF source coordinates when available.
 
 ## Authentication
 
-Get an EKE token by logging in to EKE-Server (`POST /api/v1/auth/login`) with an account linked to a document identity. Tokens expire after eight hours and stop working at once after logout.
+Get an NVT token by logging in to NVT-Server (`POST /api/v1/auth/login`) with an account linked to a document identity. Tokens expire after eight hours and stop working at once after logout.
 
-- **stdio** (one local user): the server uses `EKE_API_TOKEN` for every call.
-- **Streamable HTTP** (several users): every HTTP request must send `Authorization: Bearer <token>`. The server checks the token with `GET /auth/me` before running any tool, answers 401 otherwise, and forwards the same token to the API. `EKE_API_TOKEN` is ignored. OAuth protected resource metadata is published at `/.well-known/oauth-protected-resource`, naming EKE-Server as the authorization server.
+- **stdio** (one local user): the server uses `NVT_API_TOKEN` for every call.
+- **Streamable HTTP** (several users): every HTTP request must send `Authorization: Bearer <token>`. The server checks the token with `GET /auth/me` before running any tool, answers 401 otherwise, and forwards the same token to the API. `NVT_API_TOKEN` is ignored. OAuth protected resource metadata is published at `/.well-known/oauth-protected-resource`, naming NVT-Server as the authorization server.
 
 If the API cannot be reached, token checks fail and requests are rejected.
 
 ## Run
 
-Use Python 3.12+ and a running EKE-Server. From the MCP project directory,
+Use Python 3.12+ and a running NVT-Server. From the MCP project directory,
 create a private configuration file once. Keep an existing file and add any
 missing variables from [.env.example](.env.example).
 
@@ -52,33 +52,33 @@ cp -n .env.example .env
 uv sync --locked
 ```
 
-Set `EKE_API_URL` in `.env` to the API base URL without `/api/v1`. The source
+Set `NVT_API_URL` in `.env` to the API base URL without `/api/v1`. The source
 checkout reads the file beside `pyproject.toml` even when launched from another
 directory. Process variables override file values. For an installed wheel, pass
 the variables through the process environment. Git and Docker exclude `.env`.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `EKE_API_URL` | Required | EKE-Server base URL |
-| `EKE_API_TIMEOUT` | `60` | Seconds per API call |
-| `EKE_MCP_TRANSPORT` | `stdio` | `stdio` or `streamable-http` |
-| `EKE_API_TOKEN` | | stdio only: the user's EKE token |
-| `EKE_MCP_HOST`, `EKE_MCP_PORT` | Required for HTTP | Listen address and port |
-| `EKE_MCP_PUBLIC_URL` | `http://<host>:<port>` | URL clients use for this server |
-| `EKE_AUTH_SERVER_URL` | `EKE_API_URL` | EKE-Server URL as clients reach it, if `EKE_API_URL` is internal |
+| `NVT_API_URL` | Required | NVT-Server base URL |
+| `NVT_API_TIMEOUT` | `60` | Seconds per API call |
+| `NVT_MCP_TRANSPORT` | `stdio` | `stdio` or `streamable-http` |
+| `NVT_API_TOKEN` | | stdio only: the user's NVT token |
+| `NVT_MCP_HOST`, `NVT_MCP_PORT` | Required for HTTP | Listen address and port |
+| `NVT_MCP_PUBLIC_URL` | `http://<host>:<port>` | URL clients use for this server |
+| `NVT_AUTH_SERVER_URL` | `NVT_API_URL` | NVT-Server URL as clients reach it, if `NVT_API_URL` is internal |
 
 ### stdio
 
-Set `EKE_API_TOKEN` in your private `.env` or supply it through the environment.
+Set `NVT_API_TOKEN` in your private `.env` or supply it through the environment.
 
 ```bash
-uv run eke-mcp-server
+uv run nvt-mcp-server
 ```
 
 To use it from Claude Code:
 
 ```bash
-claude mcp add eke-ops -- uv --directory /path/to/EKE-MCP-Server run eke-mcp-server
+claude mcp add nvt-ops -- uv --directory /path/to/NVT-MCP-Server run nvt-mcp-server
 ```
 
 The token gives the client the same access as the user. Keep it out of shared files and version control.
@@ -86,15 +86,15 @@ The token gives the client the same access as the user. Keep it out of shared fi
 ### Streamable HTTP
 
 ```bash
-EKE_MCP_TRANSPORT=streamable-http uv run eke-mcp-server
+NVT_MCP_TRANSPORT=streamable-http uv run nvt-mcp-server
 ```
 
 Clients connect to the public URL with `/mcp` appended. When binding to all
-interfaces, set `EKE_MCP_PUBLIC_URL` to the address reachable by clients.
+interfaces, set `NVT_MCP_PUBLIC_URL` to the address reachable by clients.
 Each request needs its own bearer token. With the example settings, run
 
 ```bash
-claude mcp add --transport http eke-ops http://127.0.0.1:8100/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http nvt-ops http://127.0.0.1:8100/mcp --header "Authorization: Bearer <token>"
 ```
 
 On localhost the server rejects requests whose `Host` or `Origin` is not local (DNS rebinding protection). Serve it over HTTPS behind a proxy when it is reachable from other machines.
@@ -105,13 +105,13 @@ Compose runs streamable HTTP as an unprivileged user. It uses
 `MCP_CONTAINER_API_URL` to reach the API inside the Docker network and
 `MCP_CONTAINER_HOST` for the container listener. `MCP_BIND_ADDRESS` and
 `MCP_PORT` control the published address. Compose forwards traffic to
-`EKE_MCP_PORT` and keeps the local stdio token outside the container.
+`NVT_MCP_PORT` and keeps the local stdio token outside the container.
 
 ```bash
 docker compose up --build -d
 ```
 
-Start the API first, with the same `EKE_NETWORK_NAME`. Set `EKE_MCP_PUBLIC_URL` and `EKE_AUTH_SERVER_URL` to the addresses clients use.
+Start the API first, with the same `NVT_NETWORK_NAME`. Set `NVT_MCP_PUBLIC_URL` and `NVT_AUTH_SERVER_URL` to the addresses clients use.
 
 ## Python API
 
@@ -122,15 +122,15 @@ Start the API first, with the same `EKE_NETWORK_NAME`. Set `EKE_MCP_PUBLIC_URL` 
 ```python
 import asyncio
 
-from eke_mcp import EkeMcpServer, Settings
+from nvt_mcp import NvtMcpServer, Settings
 
-server = EkeMcpServer(Settings.from_env())
+server = NvtMcpServer(Settings.from_env())
 asyncio.run(server.run())
 ```
 
-`EkeMcpServer` creates FastMCP, registers the five handlers from `EkeTools`
+`NvtMcpServer` creates FastMCP, registers the five handlers from `NvtTools`
 and closes its own API client at shutdown. `ApiTokenVerifier` checks each
-HTTP caller through `EkeApiClient`. Applications embedding FastMCP can use
+HTTP caller through `NvtApiClient`. Applications embedding FastMCP can use
 `build_server(settings, client)` and close their injected client themselves.
 
 ## Develop
@@ -142,6 +142,6 @@ uvx ruff check src tests
 uvx ruff format --check src tests
 ```
 
-Tests use an in-process fake of the EKE API: tools and error mapping over an in-memory MCP session, and token checks over a real streamable HTTP server. The server was also tested against a real EKE-Server (`feature/langgraph-rag`) with the demo data: two users saw different documents and citations, a forbidden document returned "Not found" and was audited as `department_denied`, and a token stopped working after logout.
+Tests use an in-process fake of the NVT API: tools and error mapping over an in-memory MCP session, and token checks over a real streamable HTTP server. The server was also tested against a real NVT-Server (`feature/langgraph-rag`) with the demo data: two users saw different documents and citations, a forbidden document returned "Not found" and was audited as `department_denied`, and a token stopped working after logout.
 
 Use `dev` for integration and testing, and `master` for stable changes.

@@ -6,8 +6,8 @@ import httpx
 from fake_api import FakeApi
 from mcp.shared.memory import create_connected_server_and_client_session
 
-from eke_mcp import EkeApiClient, Settings, build_server
-from eke_mcp import server as server_module
+from nvt_mcp import NvtApiClient, Settings, build_server
+from nvt_mcp import server as server_module
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
 
@@ -15,7 +15,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
 @asynccontextmanager
 async def session(token="tok-eng", api=None, api_transport=None):
     api = api or FakeApi()
-    client = EkeApiClient("http://api.test", transport=api_transport or api.transport())
+    client = NvtApiClient("http://api.test", transport=api_transport or api.transport())
     server = build_server(Settings(api_url="http://api.test", api_token=token), client)
     try:
         async with create_connected_server_and_client_session(server) as s:
@@ -63,8 +63,8 @@ async def test_api_client_survives_the_end_of_a_session(monkeypatch):
     api = FakeApi()
     monkeypatch.setattr(
         server_module,
-        "EkeApiClient",
-        lambda url, timeout: EkeApiClient(url, timeout=timeout, transport=api.transport()),
+        "NvtApiClient",
+        lambda url, timeout: NvtApiClient(url, timeout=timeout, transport=api.transport()),
     )
     server = build_server(Settings(api_url="http://api.test", api_token="tok-eng"))
     for _ in range(2):
